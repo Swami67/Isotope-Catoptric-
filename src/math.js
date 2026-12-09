@@ -62,3 +62,23 @@ export function rayCircleIntersect(ox, oy, dx, dy, cx, cy, r) {
   };
 }
 
+export function getParabolaPoints(rig, segments = 14) {
+  const pts = [];
+  const cosA = Math.cos(rig.angle);
+  const sinA = Math.sin(rig.angle);
+  const w = rig.dishHalfWidth;
+  const d = rig.dishDepth;
+
+  for (let i = 0; i <= segments; i++) {
+    const s = -1 + (2 * i) / segments;
+    const ly = s * w;
+    const lx = -d * 0.45 + d * (s * s);
+    pts.push({
+      x: rig.x + lx * cosA - ly * sinA,
+      y: rig.y + lx * sinA + ly * cosA,
+      s,
+    });
+  }
+  return pts;
+}
+
