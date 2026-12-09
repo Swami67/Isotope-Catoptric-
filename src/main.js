@@ -284,3 +284,86 @@ canvas.addEventListener("pointerup", () => {
 
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    if (!state || state.status !== "playing") return;
+    e.preventDefault();
+    const rig = state.level.rigs[state.selectedRigIndex];
+    if (!rig) return;
+    const step = (e.deltaY > 0 ? 1 : -1) * 0.055;
+    rig.angle = normalizeAngle(rig.angle + step);
+  },
+  { passive: false }
+);
+
+window.addEventListener("keydown", (e) => {
+  const code = e.code;
+
+  if (code === "KeyR") {
+    e.preventDefault();
+    initLevel(state ? state.levelNum : 1);
+    return;
+  }
+
+  if (code === "KeyH") {
+    e.preventDefault();
+    ui.helpModal.classList.toggle("hidden");
+    return;
+  }
+
+  if (code === "KeyM") {
+    const muted = sound.toggleMute();
+    ui.btnMute.textContent = muted ? "🔇" : "🔊";
+    return;
+  }
+
+  if (state && state.status !== "playing") {
+    if (code === "Enter" || code === "Space") {
+      e.preventDefault();
+      handlePrimaryModalAction();
+    }
+    return;
+  }
+
+  if (code === "Space") {
+    e.preventDefault();
+    toggleFriction();
+  } else if (code === "Tab") {
+    e.preventDefault();
+    state.selectedRigIndex = (state.selectedRigIndex + 1) % state.level.rigs.length;
+    sound.playSelect();
+  } else if (code === "Digit1" || code === "Digit2" || code === "Digit3" || code === "Digit4") {
+    const idx = Number(code.replace("Digit", "")) - 1;
+    if (state && idx < state.level.rigs.length) {
+      state.selectedRigIndex = idx;
+      sound.playSelect();
+    }
+  } else if (code === "KeyA" || code === "ArrowLeft") {
+    input.tiltLeft = true;
+  } else if (code === "KeyD" || code === "ArrowRight") {
+    input.tiltRight = true;
+  } else if (code === "KeyW" || code === "ArrowUp") {
+    input.slideCCW = true;
+  } else if (code === "KeyS" || code === "ArrowDown") {
+    input.slideCW = true;
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  const code = e.code;
+  if (code === "KeyA" || code === "ArrowLeft") input.tiltLeft = false;
+  if (code === "KeyD" || code === "ArrowRight") input.tiltRight = false;
+  if (code === "KeyW" || code === "ArrowUp") input.slideCCW = false;
+  if (code === "KeyS" || code === "ArrowDown") input.slideCW = false;
+});
+
+function handlePrimaryModalAction() {
+  if (!state) return;
+  if (state.status === "won") {
+    initLevel(state.levelNum === 1 ? 2 : 1);
+  } else {
+    initLevel(state.levelNum);
+  }
+}
+
