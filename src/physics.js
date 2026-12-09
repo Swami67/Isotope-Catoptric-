@@ -311,3 +311,42 @@ function updateIsotopeTrails(state, dt) {
   return decayActive;
 }
 
+export function stepPhysics(state, dt, input) {
+  const { level } = state;
+
+  updateRigs(state, dt, input);
+  const decayActive = updateIsotopeTrails(state, dt);
+  traceSunbeams(state);
+
+  let allLocked = true;
+  for (const rcv of level.receivers) {
+    const prevLocked = rcv.locked;
+    if (rcv.receivingFocused) {
+      rcv.charge = Math.min(100, rcv.charge + PHYSICS_CONFIG.focusedChargeRate * dt);
+    } else if (rcv.receivingRaw) {
+      rcv.charge = Math.min(100, rcv.charge + PHYSICS_CONFIG.rawChargeRate * dt);
+    } else {
+      const drain = rcv.locked ? PHYSICS_CONFIG.drainRateLocked : PHYSICS_CONFIG.drainRateIdle;
+      rcv.charge = Math.max(0, rcv.charge - drain * dt);
+    }
+
+    rcv.locked = rcv.charge >= PHYSICS_CONFIG.lockThreshold;
+    if (!prevLocked && rcv.locked && state.onReceiverLock) {
+      state.onReceiverLock();
+    }
+    if (!rcv.locked) {
+      allLocked = false;
+    }
+  }
+
+  if (decayActive) {
+    state.saturation = Math.min(1, state.saturation + dt / level.duration);
+  }
+  state.decayPulseFlash = Math.max(0, state.decayPulseFlash - dt * 2.4);
+
+  if (allLocked) {
+    state.status = "won";
+  } else if (state.saturation >= 1) {
+    state.status = "lost";
+  }
+}
