@@ -71,8 +71,38 @@
 
     <div id="bannerHint" class="banner-hint"></div>
 
+    <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-tag win">OPERATOR MANUAL</div>
+        <h2>HALF-LIFE CATOPTRIC MECHANICS</h2>
+        <p>
+          Align each parabolic reflector dish so incoming solar rays bounce inside its focal aperture onto the target solar receivers.
+        </p>
+        <ul class="help-list">
+          <li><strong>High-Friction (HI-μ):</strong> Clamps ring carriages and enables crisp angular micro-alignment.</li>
+          <li><strong>Zero-Friction (0-μ):</strong> Releases magnetic brakes so mobile rigs glide around cyclotron tracks past baffles.</li>
+          <li><strong>Half-Life Trails:</strong> Orbiting isotopes pulse decaying particle clouds that intercept sunbeams until they fade.</li>
+        </ul>
+        <div class="modal-actions">
+          <button id="btnCloseHelp" class="primary-btn">RESUME</button>
+        </div>
+      </div>
+    </div>
 
+    <div id="overlayModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div id="modalTag" class="modal-tag">SOLAR RESONANCE LOCKED</div>
+        <h1 id="modalTitle">LEVEL COMPLETE</h1>
+        <p id="modalDesc"></p>
+        <div id="modalStats" class="modal-stats"></div>
+        <div class="modal-actions">
+          <button id="btnModalPrimary" class="primary-btn">NEXT LEVEL</button>
+          <button id="btnModalRestart" class="secondary-btn">RESTART (R)</button>
+        </div>
+      </div>
+    </div>
   </div>
+
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
