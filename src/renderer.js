@@ -135,8 +135,146 @@ function drawCyclotronRings(ctx, state) {
   ctx.restore();
 }
 
+function drawBaffles(ctx, level) {
+  for (const baffle of level.baffles) {
+    const segs = getBaffleSegments(baffle);
+    ctx.save();
+    ctx.strokeStyle = "#f43f5e";
+    ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+    ctx.lineWidth = 2.5;
+    for (const [p1, p2] of segs) {
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
+    const midA = (baffle.startAngle + baffle.endAngle) * 0.5;
+    const lx = ARENA.cx + (baffle.orbitRadius - 22) * Math.cos(midA);
+    const ly = ARENA.cy + (baffle.orbitRadius - 22) * Math.sin(midA);
+    ctx.fillStyle = "#fda4af";
+    ctx.font = "700 9px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("BAFFLE", lx, ly);
+    ctx.restore();
+  }
+}
+
+function drawEmittersAndReceivers(ctx, state) {
+  const { level, elapsed } = state;
+
+  for (const em of level.emitters) {
+    ctx.save();
+    ctx.translate(em.x, em.y);
+    ctx.rotate(em.angle);
+
+    const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 36);
+    halo.addColorStop(0, "rgba(253, 224, 71, 0.72)");
+    halo.addColorStop(1, "rgba(253, 224, 71, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = em.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-18, -14, 34, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = em.color;
+    ctx.beginPath();
+    ctx.arc(14, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "#fef08a";
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(em.label, em.x, em.y + 30);
+    ctx.restore();
+  }
+
+  for (const rcv of level.receivers) {
+    ctx.save();
+    const chargeRatio = rcv.charge / 100;
+    const activeColor = rcv.locked
+      ? PALETTE.emerald
+      : rcv.receivingFocused
+      ? PALETTE.solar
+      : rcv.receivingRaw
+      ? PALETTE.amber
+      : "#38bdf8";
+
+    // Outer resonance glow
+    const glow = ctx.createRadialGradient(rcv.x, rcv.y, 4, rcv.x, rcv.y, rcv.radius + 26);
+    glow.addColorStop(
+      0,
+      rcv.locked
+        ? "rgba(52, 211, 153, 0.5)"
+        : rcv.receivingFocused
+        ? "rgba(253, 224, 71, 0.42)"
+        : "rgba(56, 189, 248, 0.16)"
+    );
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(rcv.x, rcv.y, rcv.radius + 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Collector housing
+    ctx.beginPath();
+    ctx.arc(rcv.x, rcv.y, rcv.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = activeColor;
+    ctx.stroke();
+
+    // Charge arc
+    if (chargeRatio > 0.005) {
+      ctx.beginPath();
+      ctx.arc(
+        rcv.x,
+        rcv.y,
+        rcv.radius + 6,
+        -Math.PI * 0.5,
+        -Math.PI * 0.5 + Math.PI * 2 * chargeRatio
+      );
+      ctx.strokeStyle = rcv.locked ? PALETTE.emerald : PALETTE.solar;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    // Inner photovoltaic core
+    const pulse = 0.85 + 0.15 * Math.sin(elapsed * 5);
+    ctx.beginPath();
+    ctx.arc(rcv.x, rcv.y, (rcv.radius - 10) * (rcv.locked ? 1 : pulse), 0, Math.PI * 2);
+    ctx.fillStyle = rcv.locked
+      ? "rgba(52, 211, 153, 0.65)"
+      : rcv.receivingFocused
+      ? "rgba(253, 224, 71, 0.5)"
+      : "rgba(30, 41, 59, 0.9)";
+    ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`${Math.round(rcv.charge)}%`, rcv.x, rcv.y + 4);
+    ctx.fillStyle = activeColor;
+    ctx.fillText(rcv.label, rcv.x, rcv.y + rcv.radius + 21);
+    ctx.restore();
+  }
+}
+
 
 export function renderGame(ctx, state) {
   drawBackdrop(ctx, state);
   drawCyclotronRings(ctx, state);
+  drawBaffles(ctx, state.level);
+  drawEmittersAndReceivers(ctx, state);
 }
