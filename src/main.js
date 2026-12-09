@@ -166,6 +166,48 @@ function syncHUD() {
   }
 }
 
+function showEndModal() {
+  const won = state.status === "won";
+  ui.modal.classList.remove("hidden");
+  ui.modalTag.className = `modal-tag ${won ? "win" : "lose"}`;
+  ui.modalTag.textContent = won ? "SOLAR RESONANCE LOCKED" : "CONTAINMENT SATURATED";
+
+  if (won) {
+    sound.playWin();
+    if (state.levelNum === 1) {
+      ui.modalTitle.textContent = "LEVEL 1 COMPLETE";
+      ui.modalDesc.textContent =
+        "You mastered parabolic concentration and aligned the tutorial beam onto Receiver α. Ready for the dual-target split-lane cyclotron!";
+      ui.btnModalPrimary.textContent = "START LEVEL 2";
+    } else {
+      ui.modalTitle.textContent = "CYCLOTRON HARMONIZED!";
+      ui.modalDesc.textContent =
+        "Both split-lane solar receivers reached 100% resonance before decaying particle trails blocked the containment routes!";
+      ui.btnModalPrimary.textContent = "PLAY LEVEL 1 AGAIN";
+    }
+  } else {
+    sound.playLose();
+    ui.modalTitle.textContent = "ROUTE BLOCKED";
+    ui.modalDesc.textContent =
+      "Half-life particle trails saturated the cyclotron containment rings before all solar receivers reached 100% resonance.";
+    ui.btnModalPrimary.textContent = "RETRY LEVEL";
+  }
+
+  ui.modalStats.innerHTML = `
+    <div class="stat-cell">
+      <div class="val">${state.elapsed.toFixed(1)}s</div>
+      <div class="lbl">ELAPSED</div>
+    </div>
+    <div class="stat-cell">
+      <div class="val">${state.frictionShifts}</div>
+      <div class="lbl">FRICTION SHIFTS</div>
+    </div>
+    <div class="stat-cell">
+      <div class="val">${Math.round((1 - state.saturation) * 100)}%</div>
+      <div class="lbl">RING CLARITY</div>
+    </div>
+  `;
+}
 
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
