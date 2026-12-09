@@ -97,3 +97,105 @@ function findClosestRayHit(ox, oy, dx, dy, state, lastRigId, bounce) {
   return bestHit;
 }
 
+export function traceSunbeams(state) {
+  const { level } = state;
+  const beams = [];
+  const sparks = [];
+  let blockedByTrailCount = 0;
+
+  for (const rcv of level.receivers) {
+    rcv.receivingFocused = false;
+    rcv.receivingRaw = false;
+  }
+
+  for (const emitter of level.emitters) {
+    let ox = emitter.x + Math.cos(emitter.angle) * 20;
+    let oy = emitter.y + Math.sin(emitter.angle) * 20;
+    let dx = Math.cos(emitter.angle);
+    let dy = Math.sin(emitter.angle);
+    let focused = false;
+    let intensity = 0.85;
+    let lastRigId = null;
+
+    for (let bounce = 0; bounce < PHYSICS_CONFIG.maxBounces; bounce++) {
+      const bestHit = findClosestRayHit(ox, oy, dx, dy, state, lastRigId, bounce);
+      if (!bestHit) break;
+
+      beams.push({
+        x1: ox,
+        y1: oy,
+        x2: bestHit.x,
+        y2: bestHit.y,
+        focused,
+        intensity,
+        color: emitter.color,
+      });
+
+      if (bestHit.kind === "mirror") {
+        const dotDN = dx * bestHit.nx + dy * bestHit.ny;
+        let rx = dx - 2 * dotDN * bestHit.nx;
+        let ry = dy - 2 * dotDN * bestHit.ny;
+        const rLen = Math.hypot(rx, ry) || 1;
+        rx /= rLen;
+        ry /= rLen;
+
+        const alignment = -dotDN;
+        const wellAligned =
+          alignment >= PHYSICS_CONFIG.focusAlignmentMin &&
+          bestHit.dishOffset <= PHYSICS_CONFIG.focusApertureMax;
+        focused = focused || wellAligned;
+        intensity = wellAligned
+          ? Math.min(2.1, intensity + 0.55)
+          : Math.max(0.45, intensity * 0.72);
+
+        sparks.push({
+          x: bestHit.x,
+          y: bestHit.y,
+          color: focused ? "#fef08a" : "#fbbf24",
+          kind: "focal",
+        });
+
+        ox = bestHit.x + rx * EPS * 12;
+        oy = bestHit.y + ry * EPS * 12;
+        dx = rx;
+        dy = ry;
+        lastRigId = bestHit.rig.id;
+      } else if (bestHit.kind === "receiver") {
+        if (focused) {
+          bestHit.receiver.receivingFocused = true;
+        } else {
+          bestHit.receiver.receivingRaw = true;
+        }
+        sparks.push({
+          x: bestHit.x,
+          y: bestHit.y,
+          color: focused ? "#34d399" : "#facc15",
+          kind: "charge",
+        });
+        break;
+      } else if (bestHit.kind === "trail") {
+        blockedByTrailCount += 1;
+        sparks.push({
+          x: bestHit.x,
+          y: bestHit.y,
+          color: "#e879f9",
+          kind: "blocked",
+        });
+        break;
+      } else {
+        sparks.push({
+          x: bestHit.x,
+          y: bestHit.y,
+          color: "#94a3b8",
+          kind: "absorb",
+        });
+        break;
+      }
+    }
+  }
+
+  state.beams = beams;
+  state.sparks = sparks;
+  state.blockedByTrailCount = blockedByTrailCount;
+}
+
