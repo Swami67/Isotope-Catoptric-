@@ -373,3 +373,30 @@ kbd {
   margin-top: 2px;
 }
 
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #04101d;
+}
+
+.secondary-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: var(--border);
+  color: var(--text);
+}
