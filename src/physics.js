@@ -263,3 +263,51 @@ function updateRigs(state, dt, input) {
   }
 }
 
+function updateIsotopeTrails(state, dt) {
+  const { level, zeroFriction } = state;
+  const decayActive = state.elapsed >= level.decayGrace;
+
+  if (decayActive) {
+    for (const iso of level.isotopeEmitters) {
+      const speedMult = zeroFriction ? 1.25 : 0.48;
+      iso.angle += iso.baseSpeed * speedMult * dt;
+      iso.decayTimer -= dt;
+      if (iso.decayTimer <= 0) {
+        iso.decayTimer = level.halfLifeInterval;
+        state.trails.push({
+          x: ARENA.cx + iso.orbitRadius * Math.cos(iso.angle),
+          y: ARENA.cy + iso.orbitRadius * Math.sin(iso.angle),
+          orbitRadius: iso.orbitRadius,
+          orbitAngle: iso.angle,
+          angularDrift: zeroFriction ? iso.baseSpeed * 0.55 : iso.baseSpeed * 0.08,
+          radius: 19,
+          maxRadius: 28,
+          age: 0,
+          maxLife: level.maxTrailLife,
+          opacity: 0.95,
+        });
+        state.decayPulseFlash = 1.0;
+        if (state.onDecayPulse) state.onDecayPulse();
+      }
+    }
+  }
+
+  for (let i = state.trails.length - 1; i >= 0; i--) {
+    const tr = state.trails[i];
+    tr.age += dt;
+    const driftSpeed = zeroFriction ? tr.angularDrift * 1.45 : tr.angularDrift * 0.22;
+    tr.orbitAngle += driftSpeed * dt;
+    tr.x = ARENA.cx + tr.orbitRadius * Math.cos(tr.orbitAngle);
+    tr.y = ARENA.cy + tr.orbitRadius * Math.sin(tr.orbitAngle);
+
+    const lifeRatio = tr.age / tr.maxLife;
+    tr.radius = 19 + Math.sin(Math.min(1, lifeRatio * 2.5) * Math.PI * 0.5) * (tr.maxRadius - 19);
+    tr.opacity = Math.max(0, 1 - Math.pow(lifeRatio, 1.8));
+    if (tr.age >= tr.maxLife) {
+      state.trails.splice(i, 1);
+    }
+  }
+
+  return decayActive;
+}
+
