@@ -80,6 +80,92 @@ function initLevel(levelNum) {
   syncTargetsPanel();
 }
 
+function toggleFriction() {
+  if (!state || state.status !== "playing") return;
+  state.zeroFriction = !state.zeroFriction;
+  state.frictionShifts += 1;
+  sound.playFrictionShift(state.zeroFriction);
+  syncFrictionButton();
+}
+
+function syncFrictionButton() {
+  if (!state) return;
+  if (state.zeroFriction) {
+    ui.btnFriction.classList.remove("high");
+    ui.btnFriction.classList.add("zero");
+    ui.frictionText.textContent = "ZERO-FRICTION (0-μ GLIDE)";
+  } else {
+    ui.btnFriction.classList.remove("zero");
+    ui.btnFriction.classList.add("high");
+    ui.frictionText.textContent = "HIGH-FRICTION (HI-μ LOCK)";
+  }
+}
+
+function syncTargetsPanel() {
+  if (!state) return;
+  ui.targetsPanel.innerHTML = state.level.receivers
+    .map((r) => {
+      const statusLabel = r.locked
+        ? "LOCKED"
+        : r.receivingFocused
+        ? "FOCUSED"
+        : r.receivingRaw
+        ? "UNFOCUSED"
+        : "IDLE";
+      return `
+        <div class="target-card ${r.locked ? "locked" : ""}" data-id="${r.id}">
+          <div class="target-header">
+            <span>${r.label}</span>
+            <span class="mono">${Math.round(r.charge)}% · ${statusLabel}</span>
+          </div>
+          <div class="target-bar">
+            <div class="target-fill" style="width:${r.charge.toFixed(1)}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function syncHUD() {
+  if (!state) return;
+  const { level, elapsed, saturation } = state;
+
+  const remaining = Math.max(0, level.duration - Math.max(0, elapsed - level.decayGrace));
+  ui.timerText.textContent = `${remaining.toFixed(1)}s`;
+  ui.saturationBar.style.width = `${(saturation * 100).toFixed(1)}%`;
+
+  if (elapsed < level.decayGrace) {
+    ui.decayText.textContent = `IN ${(level.decayGrace - elapsed).toFixed(1)}s`;
+    ui.decayBar.style.width = "0%";
+  } else {
+    const firstIso = level.isotopeEmitters[0];
+    const pct = firstIso
+      ? (1 - Math.max(0, firstIso.decayTimer / level.halfLifeInterval)) * 100
+      : 0;
+    ui.decayText.textContent = `${level.halfLifeInterval.toFixed(1)}s t₁/₂`;
+    ui.decayBar.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  const rig = level.rigs[state.selectedRigIndex];
+  if (rig) {
+    const deg = Math.round((rig.angle * 180) / Math.PI);
+    const trackInfo = rig.mobile
+      ? state.zeroFriction
+        ? "RING TRACK (GLIDE READY)"
+        : "RING TRACK (BRAKED)"
+      : "FIXED PIVOT";
+    ui.rigInspector.textContent = `${rig.label} · TILT: ${deg}° · ${trackInfo}`;
+  }
+
+  syncTargetsPanel();
+
+  if (state.status !== "playing" && !state.modalShown) {
+    state.modalShown = true;
+    showEndModal();
+  }
+}
+
 
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
