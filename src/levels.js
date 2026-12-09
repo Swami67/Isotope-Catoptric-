@@ -1,0 +1,55 @@
+// Level definitions for Cyclotron Catoptric (1280x760 logical arena)
+
+import { ARENA } from "./constants.js";
+
+const DEG = Math.PI / 180;
+
+export function createLevel(levelNumber) {
+  if (levelNumber === 1) {
+    return {
+      id: 1,
+      name: "LVL 1 · CONTROLLED TUTORIAL",
+      subtitle: "Harmonic Alignment",
+      hintHtml:
+        "<strong>Tutorial Room:</strong> Drag a mirror or press <kbd>A</kbd>/<kbd>D</kbd> to tilt the parabolic dishes and concentrate the sunbeam onto <strong>Receiver α</strong> before decaying particle trails begin cycling. Toggle <kbd>SPACE</kbd> between <strong>High-Friction</strong> and <strong>Zero-Friction</strong>.",
+      duration: 78,
+      decayGrace: 12,
+      halfLifeInterval: 3.8,
+      maxTrailLife: 7.2,
+      rings: [
+        { radius: 295, label: "OUTER CONTAINMENT", speed: 0.12 },
+        { radius: 220, label: "CATOPTRIC TRACK", speed: -0.18 },
+        { radius: 145, label: "ISOTOPE ORBIT", speed: 0.25 },
+      ],
+      coreRadius: 58,
+      emitters: [
+        {
+          id: "E1",
+          label: "SOLAR PORT α",
+          x: 245,
+          y: 395,
+          angle: 0,
+          color: "#fde047",
+        },
+      ],
+      receivers: [
+        {
+          id: "R_ALPHA",
+          label: "RECEIVER α",
+          x: 820,
+          y: 269,
+          radius: 31,
+          charge: 0,
+          locked: false,
+          receivingFocused: false,
+          receivingRaw: false,
+        },
+      ],
+      rigs: [
+      rigs: [],
+      baffles: [],
+      isotopeEmitters: [],
+    };
+  }
+  return null;
+}
