@@ -46,10 +46,55 @@ export function createLevel(levelNumber) {
         },
       ],
       rigs: [
-      rigs: [],
+        {
+          id: "RIG-1",
+          label: "RIG #1 · PIVOT",
+          x: 460,
+          y: 395,
+          radius: 36,
+          dishHalfWidth: 27,
+          dishDepth: 11,
+          angle: -102 * DEG,
+          angularVel: 0,
+          mobile: false,
+        },
+        {
+          id: "RIG-2",
+          label: "RIG #2 · RING TRACK",
+          orbitRadius: 220,
+          orbitAngle: -145 * DEG,
+          orbitMin: -168 * DEG,
+          orbitMax: -112 * DEG,
+          orbitVel: 0,
+          x: ARENA.cx + 220 * Math.cos(-145 * DEG),
+          y: ARENA.cy + 220 * Math.sin(-145 * DEG),
+          radius: 36,
+          dishHalfWidth: 27,
+          dishDepth: 11,
+          angle: 28 * DEG,
+          angularVel: 0,
+          mobile: true,
+        },
+      ],
       baffles: [],
-      isotopeEmitters: [],
+      isotopeEmitters: [
+        {
+          id: "ISO-1",
+          orbitRadius: 145,
+          angle: 35 * DEG,
+          baseSpeed: 0.72,
+          decayTimer: 3.8,
+        },
+        {
+          id: "ISO-2",
+          orbitRadius: 220,
+          angle: 155 * DEG,
+          baseSpeed: -0.52,
+          decayTimer: 1.9,
+        },
+      ],
     };
   }
+
   return null;
 }
