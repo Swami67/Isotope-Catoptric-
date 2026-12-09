@@ -199,3 +199,67 @@ export function traceSunbeams(state) {
   state.blockedByTrailCount = blockedByTrailCount;
 }
 
+function updateRigs(state, dt, input) {
+  const { level, zeroFriction } = state;
+  const selectedRig = level.rigs[state.selectedRigIndex];
+
+  if (selectedRig) {
+    const tiltInput = (input.tiltRight ? 1 : 0) - (input.tiltLeft ? 1 : 0);
+    const slideInput = (input.slideCW ? 1 : 0) - (input.slideCCW ? 1 : 0);
+
+    if (zeroFriction) {
+      selectedRig.angularVel += tiltInput * PHYSICS_CONFIG.zeroFrictionTiltAccel * dt;
+      selectedRig.angularVel *= Math.pow(0.84, dt * 60);
+      selectedRig.angularVel = clamp(
+        selectedRig.angularVel,
+        -PHYSICS_CONFIG.zeroFrictionMaxAngVel,
+        PHYSICS_CONFIG.zeroFrictionMaxAngVel
+      );
+      selectedRig.angle = normalizeAngle(selectedRig.angle + selectedRig.angularVel * dt);
+
+      if (selectedRig.mobile) {
+        selectedRig.orbitVel += slideInput * PHYSICS_CONFIG.zeroFrictionOrbitAccel * dt;
+        selectedRig.orbitVel *= Math.pow(0.92, dt * 60);
+      }
+    } else {
+      selectedRig.angularVel = tiltInput * PHYSICS_CONFIG.highFrictionTiltSpeed;
+      selectedRig.angle = normalizeAngle(selectedRig.angle + selectedRig.angularVel * dt);
+
+      if (selectedRig.mobile) {
+        selectedRig.orbitVel *= Math.pow(0.65, dt * 60);
+        if (Math.abs(slideInput) > 0) {
+          selectedRig.orbitVel += slideInput * 0.14 * dt;
+        }
+      }
+    }
+  }
+
+  for (const rig of level.rigs) {
+    if (rig !== selectedRig) {
+      if (zeroFriction) {
+        rig.angularVel *= Math.pow(0.92, dt * 60);
+        rig.angle = normalizeAngle(rig.angle + rig.angularVel * dt);
+        if (rig.mobile) {
+          rig.orbitVel *= Math.pow(0.94, dt * 60);
+        }
+      } else {
+        rig.angularVel = 0;
+        if (rig.mobile) rig.orbitVel *= Math.pow(0.6, dt * 60);
+      }
+    }
+
+    if (rig.mobile) {
+      rig.orbitAngle += rig.orbitVel * dt;
+      if (rig.orbitAngle < rig.orbitMin) {
+        rig.orbitAngle = rig.orbitMin;
+        rig.orbitVel = Math.max(0, -rig.orbitVel * 0.25);
+      } else if (rig.orbitAngle > rig.orbitMax) {
+        rig.orbitAngle = rig.orbitMax;
+        rig.orbitVel = Math.min(0, -rig.orbitVel * 0.25);
+      }
+      rig.x = ARENA.cx + rig.orbitRadius * Math.cos(rig.orbitAngle);
+      rig.y = ARENA.cy + rig.orbitRadius * Math.sin(rig.orbitAngle);
+    }
+  }
+}
+
