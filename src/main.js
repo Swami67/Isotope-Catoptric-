@@ -230,3 +230,57 @@ function clientToArena(clientX, clientY) {
   };
 }
 
+canvas.addEventListener("pointerdown", (e) => {
+  if (!state || state.status !== "playing") return;
+  const pt = clientToArena(e.clientX, e.clientY);
+
+  let clickedIndex = -1;
+  state.level.rigs.forEach((rig, idx) => {
+    if (Math.hypot(pt.x - rig.x, pt.y - rig.y) <= rig.radius + 22) {
+      clickedIndex = idx;
+    }
+  });
+
+  if (clickedIndex !== -1) {
+    if (state.selectedRigIndex !== clickedIndex) {
+      state.selectedRigIndex = clickedIndex;
+      sound.playSelect();
+    }
+    input.draggingRig = true;
+    input.dragMode =
+      (e.shiftKey || e.button === 2) && state.level.rigs[clickedIndex].mobile
+        ? "slide"
+        : "tilt";
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!input.draggingRig || !state || state.status !== "playing") return;
+  const pt = clientToArena(e.clientX, e.clientY);
+  const rig = state.level.rigs[state.selectedRigIndex];
+  if (!rig) return;
+
+  if (input.dragMode === "slide" && rig.mobile) {
+    if (state.zeroFriction) {
+      const targetAngle = Math.atan2(pt.y - ARENA.cy, pt.x - ARENA.cx);
+      const clamped = clamp(targetAngle, rig.orbitMin, rig.orbitMax);
+      rig.orbitVel = (clamped - rig.orbitAngle) * 5;
+    }
+  } else {
+    const targetAngle = Math.atan2(pt.y - rig.y, pt.x - rig.x);
+    const diff = normalizeAngle(targetAngle - rig.angle);
+    if (state.zeroFriction) {
+      rig.angularVel = clamp(diff * 5, -2.6, 2.6);
+    } else {
+      rig.angle = targetAngle;
+    }
+  }
+});
+
+canvas.addEventListener("pointerup", () => {
+  input.draggingRig = false;
+});
+
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
