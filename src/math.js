@@ -82,3 +82,31 @@ export function getParabolaPoints(rig, segments = 14) {
   return pts;
 }
 
+export function getBaffleSegments(baffle) {
+  const segs = [];
+  const steps = 10;
+  const rIn = baffle.orbitRadius - baffle.thickness * 0.5;
+  const rOut = baffle.orbitRadius + baffle.thickness * 0.5;
+
+  const arcPts = (r) => {
+    const arr = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = baffle.startAngle + ((baffle.endAngle - baffle.startAngle) * i) / steps;
+      arr.push({
+        x: ARENA.cx + r * Math.cos(a),
+        y: ARENA.cy + r * Math.sin(a),
+      });
+    }
+    return arr;
+  };
+
+  const inner = arcPts(rIn);
+  const outer = arcPts(rOut);
+  for (let i = 0; i < steps; i++) {
+    segs.push([inner[i], inner[i + 1]]);
+    segs.push([outer[i], outer[i + 1]]);
+  }
+  segs.push([inner[0], outer[0]]);
+  segs.push([inner[steps], outer[steps]]);
+  return segs;
+}
