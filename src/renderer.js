@@ -321,11 +321,128 @@ function drawTrailsAndIsotopes(ctx, state) {
   }
 }
 
+function drawBeamsAndSparks(ctx, state) {
+  for (const b of state.beams) {
+    ctx.save();
+    ctx.lineCap = "round";
+
+    // Outer beam glow
+    ctx.strokeStyle = b.focused
+      ? "rgba(254, 240, 138, 0.34)"
+      : "rgba(250, 204, 21, 0.16)";
+    ctx.lineWidth = b.focused ? 13 : 7;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+
+    // Inner core beam
+    ctx.strokeStyle = b.focused ? "#fef9c3" : b.color;
+    ctx.lineWidth = b.focused ? 4.2 : 2.3;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  for (const sp of state.sparks) {
+    ctx.save();
+    const r = sp.kind === "charge" ? 10 : sp.kind === "blocked" ? 9 : 6;
+    const g = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, r * 2);
+    g.addColorStop(0, sp.color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, r * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawRigs(ctx, state) {
+  const { level, selectedRigIndex, zeroFriction } = state;
+
+  level.rigs.forEach((rig, idx) => {
+    const selected = idx === selectedRigIndex;
+    ctx.save();
+
+    // Mobile carriage arc track hint
+    if (rig.mobile) {
+      ctx.beginPath();
+      ctx.arc(ARENA.cx, ARENA.cy, rig.orbitRadius, rig.orbitMin, rig.orbitMax);
+      ctx.strokeStyle = zeroFriction
+        ? "rgba(56, 189, 248, 0.5)"
+        : "rgba(245, 158, 11, 0.35)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    // Selection halo
+    if (selected) {
+      ctx.beginPath();
+      ctx.arc(rig.x, rig.y, rig.radius + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = zeroFriction ? "#38bdf8" : "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Base housing
+    ctx.beginPath();
+    ctx.arc(rig.x, rig.y, 13, 0, Math.PI * 2);
+    ctx.fillStyle = rig.mobile ? "#0f172a" : "#1e293b";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = selected ? "#f8fafc" : "#64748b";
+    ctx.stroke();
+
+    // Parabolic dish curve
+    const pts = getParabolaPoints(rig, 14);
+
+    // Opaque rear backing
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Reflective parabolic front mirror
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = selected ? "#fef08a" : "#e2e8f0";
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    // Focal axis reticle
+    const ax = rig.x + Math.cos(rig.angle) * 26;
+    const ay = rig.y + Math.sin(rig.angle) * 26;
+    ctx.strokeStyle = selected ? "rgba(254, 240, 138, 0.72)" : "rgba(148, 163, 184, 0.4)";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(rig.x, rig.y);
+    ctx.lineTo(ax, ay);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Label
+    ctx.fillStyle = selected ? "#f8fafc" : "#94a3b8";
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(rig.id + (rig.mobile ? " ⟳" : ""), rig.x, rig.y + rig.radius + 16);
+    ctx.restore();
+  });
+}
 
 export function renderGame(ctx, state) {
   drawBackdrop(ctx, state);
   drawCyclotronRings(ctx, state);
   drawBaffles(ctx, state.level);
   drawTrailsAndIsotopes(ctx, state);
+  drawBeamsAndSparks(ctx, state);
   drawEmittersAndReceivers(ctx, state);
+  drawRigs(ctx, state);
 }
