@@ -61,5 +61,39 @@ function findClosestRayHit(ox, oy, dx, dy, state, lastRigId, bounce) {
     }
   }
 
+  for (const rig of level.rigs) {
+    if (rig.id === lastRigId && bounce > 0) continue;
+    const pts = getParabolaPoints(rig, PHYSICS_CONFIG.parabolaSegments);
+    const axisX = Math.cos(rig.angle);
+    const axisY = Math.sin(rig.angle);
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const hit = raySegmentIntersect(ox, oy, dx, dy, p1.x, p1.y, p2.x, p2.y);
+      if (hit && (!bestHit || hit.t < bestHit.t)) {
+        const vx = p2.x - p1.x;
+        const vy = p2.y - p1.y;
+        const len = Math.hypot(vx, vy) || 1;
+        let fnx = -vy / len;
+        let fny = vx / len;
+        if (fnx * axisX + fny * axisY < 0) {
+          fnx = -fnx;
+          fny = -fny;
+        }
+        const hittingFront = dx * fnx + dy * fny < -0.05;
+        bestHit = {
+          ...hit,
+          nx: fnx,
+          ny: fny,
+          kind: hittingFront ? "mirror" : "rig_back",
+          rig,
+          dishOffset: Math.abs(p1.s + (p2.s - p1.s) * hit.u),
+        };
+      }
+    }
+  }
+
   return bestHit;
 }
+
