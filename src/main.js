@@ -367,3 +367,45 @@ function handlePrimaryModalAction() {
   }
 }
 
+ui.btnFriction.addEventListener("click", toggleFriction);
+ui.btnLevel1.addEventListener("click", () => initLevel(1));
+ui.btnLevel2.addEventListener("click", () => initLevel(2));
+ui.btnRestart.addEventListener("click", () => initLevel(state ? state.levelNum : 1));
+ui.btnHelp.addEventListener("click", () => ui.helpModal.classList.toggle("hidden"));
+ui.btnCloseHelp.addEventListener("click", () => ui.helpModal.classList.add("hidden"));
+ui.btnMute.addEventListener("click", () => {
+  const muted = sound.toggleMute();
+  ui.btnMute.textContent = muted ? "🔇" : "🔊";
+});
+ui.btnModalPrimary.addEventListener("click", handlePrimaryModalAction);
+ui.btnModalRestart.addEventListener("click", () => initLevel(state ? state.levelNum : 1));
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+initLevel(1);
+
+let lastTime = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (state && state.status === "playing") {
+    state.elapsed += dt;
+    stepPhysics(state, dt, input);
+    syncHUD();
+  }
+
+  ctx.save();
+  ctx.setTransform(viewTransform.dpr, 0, 0, viewTransform.dpr, 0, 0);
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  ctx.translate(viewTransform.offsetX, viewTransform.offsetY);
+  ctx.scale(viewTransform.scale, viewTransform.scale);
+  if (state) {
+    renderGame(ctx, state);
+  }
+  ctx.restore();
+
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
