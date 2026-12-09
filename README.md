@@ -1,2 +1,3 @@
-# Crucible-Bimetallic-
-Crucible Bimetallic  is a 2D game , 
+# Cyclotron Catoptric
+
+A 2D HTML5 Canvas/JS tilt-driven catoptric puzzle inside cyclotron containment rings.
