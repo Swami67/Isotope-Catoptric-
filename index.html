@@ -16,8 +16,38 @@
         <div id="levelLabel" class="hud-pill">LVL 1 · CONTROLLED TUTORIAL</div>
       </div>
 
+      <div class="hud-group">
+        <button id="btnFriction" class="friction-btn high" title="Toggle Room Friction State (Space)">
+          <span class="dot"></span>
+          <span id="frictionText">HIGH-FRICTION (HI-μ LOCK)</span>
+          <kbd>SPACE</kbd>
+        </button>
+      </div>
 
+      <div class="hud-group">
+        <div class="meter-box" title="Time before decaying particle trails saturate the rings">
+          <div class="meter-label">
+            <span>TRAIL SATURATION</span>
+            <span id="timerText">78.0s</span>
+          </div>
+          <div class="meter-track">
+            <div id="saturationBar" class="meter-fill danger"></div>
+          </div>
+        </div>
+
+        <div class="meter-box" title="Half-Life particle decay pulse">
+          <div class="meter-label">
+            <span>t₁/₂ DECAY PULSE</span>
+            <span id="decayText">IN 12.0s</span>
+          </div>
+          <div class="meter-track">
+            <div id="decayBar" class="meter-fill isotope"></div>
+          </div>
+        </div>
+      </div>
     </header>
+
+
   </div>
   <script type="module" src="src/main.js"></script>
 </body>
