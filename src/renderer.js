@@ -271,10 +271,61 @@ function drawEmittersAndReceivers(ctx, state) {
   }
 }
 
+function drawTrailsAndIsotopes(ctx, state) {
+  const { level, trails, elapsed } = state;
+
+  // Decaying particle trail sprites
+  for (const tr of trails) {
+    ctx.save();
+    ctx.globalAlpha = tr.opacity;
+
+    const grad = ctx.createRadialGradient(tr.x, tr.y, 2, tr.x, tr.y, tr.radius);
+    grad.addColorStop(0, "rgba(244, 114, 182, 0.95)");
+    grad.addColorStop(0.55, "rgba(192, 38, 211, 0.55)");
+    grad.addColorStop(1, "rgba(192, 38, 211, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(tr.x, tr.y, tr.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(240, 171, 252, 0.72)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(tr.x, tr.y, tr.radius * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Orbiting isotope emitters
+  for (const iso of level.isotopeEmitters) {
+    const ix = ARENA.cx + iso.orbitRadius * Math.cos(iso.angle);
+    const iy = ARENA.cy + iso.orbitRadius * Math.sin(iso.angle);
+    ctx.save();
+    ctx.translate(ix, iy);
+    ctx.rotate(elapsed * 3.2);
+
+    ctx.fillStyle = "#581c87";
+    ctx.strokeStyle = "#e879f9";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const r = i % 2 === 0 ? 11 : 6;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 
 export function renderGame(ctx, state) {
   drawBackdrop(ctx, state);
   drawCyclotronRings(ctx, state);
   drawBaffles(ctx, state.level);
+  drawTrailsAndIsotopes(ctx, state);
   drawEmittersAndReceivers(ctx, state);
 }
