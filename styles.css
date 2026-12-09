@@ -146,3 +146,41 @@ kbd {
   color: #e2e8f0;
 }
 
+.meter-box {
+  width: 158px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.meter-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.08s linear;
+}
+
+.meter-fill.danger {
+  background: linear-gradient(90deg, #f59e0b, #f43f5e);
+}
+
+.meter-fill.isotope {
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+}
+
