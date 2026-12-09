@@ -47,6 +47,30 @@
       </div>
     </header>
 
+    <aside id="hudTargets" class="targets-panel"></aside>
+
+    <footer id="hudBottom" class="hud-bar bottom">
+      <div id="rigInspector" class="hud-pill mono">RIG #1 · TILT: 0° · FIXED PIVOT</div>
+
+      <div class="controls-hint">
+        <span><kbd>Click</kbd>/<kbd>Tab</kbd> Select Rig</span>
+        <span><kbd>Drag</kbd>/<kbd>A</kbd><kbd>D</kbd> Tilt Dish</span>
+        <span><kbd>W</kbd><kbd>S</kbd>/<kbd>Right-Drag</kbd> Slide Ring (0-μ)</span>
+        <span><kbd>Space</kbd> Friction</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+
+      <div class="hud-group">
+        <button id="btnLevel1" class="ui-btn active" title="Jump to Level 1">L1</button>
+        <button id="btnLevel2" class="ui-btn" title="Jump to Level 2">L2</button>
+        <button id="btnHelp" class="ui-btn" title="Controls & Mechanics (H)">?</button>
+        <button id="btnRestart" class="ui-btn" title="Instant Restart (R)">↻ Restart</button>
+        <button id="btnMute" class="ui-btn" title="Toggle Audio (M)">🔊</button>
+      </div>
+    </footer>
+
+    <div id="bannerHint" class="banner-hint"></div>
+
 
   </div>
   <script type="module" src="src/main.js"></script>
