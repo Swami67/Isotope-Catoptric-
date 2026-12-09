@@ -184,3 +184,79 @@ kbd {
   background: linear-gradient(90deg, #a855f7, #ec4899);
 }
 
+.targets-panel {
+  position: absolute;
+  right: 16px;
+  top: 66px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 215px;
+  pointer-events: none;
+}
+
+.target-card {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.target-card.locked {
+  border-color: rgba(52, 211, 153, 0.72);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
+}
+
+.target-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.target-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+}
+
+.target-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #34d399);
+}
+
+.controls-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.ui-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ui-btn:hover {
+  border-color: rgba(248, 250, 252, 0.45);
+}
+
+.ui-btn.active {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.16);
+}
+
